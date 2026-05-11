@@ -1,0 +1,23 @@
+﻿# Node & npm
+node_modules/
+npm-debug.log
+package-lock.json
+
+# Environment / secrets
+.env
+*.local
+
+# OS / editor artefacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Build artefacts
+dist/
+build/
+coverage/
+
+# Docker artefacts
+docker-compose.override.yml
+docker-compose.yml  # (optional – keep if you *don’t* want to version it)

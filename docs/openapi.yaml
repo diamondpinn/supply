@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  title: Supply‑Chain Reports API
+  version: 1.0.0
+  description: |
+    Read‑only analytics endpoints for the multi‑warehouse inventory system.
+servers:
+  - url: http://localhost:3001/api
+paths:
+  /reports/inventory-summary:
+    get:
+      summary: Total stock value per warehouse
+      responses:
+        "200":
+          description: Array of warehouse totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventorySummary"
+  /reports/low-stock:
+    get:
+      summary: Products whose quantity ≤ reorder level
+      parameters:
+        - name: page
+          in: query
+          description: Page number (default 1)
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          description: Items per page (default 100)
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Paginated low‑stock list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LowStockPage"
+  /reports/purchase-orders:
+    get:
+      summary: PO count & total value grouped by status
+      responses:
+        "200":
+          description: Array of PO stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/POStats"
+  /reports/transfers:
+    get:
+      summary: Transfer activity grouped by status
+      responses:
+        "200":
+          description: Transfer counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferStats"
+  /reports/shipments:
+    get:
+      summary: Shipment performance grouped by status
+      responses:
+        "200":
+          description: Shipment counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShipmentStats"
+  /reports/supplier-performance:
+    get:
+      summary: Orders per supplier + average delivery time
+      parameters:
+        - name: startDate
+          in: query
+          description: ISO string, start of date‑range filter (optional)
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          description: ISO string, end of date‑range filter (optional)
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Supplier lead‑time stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierStats"
+
+components:
+  schemas:
+    InventorySummary:
+      type: array
+      items:
+        type: object
+        properties:
+          _id:
+            type: string
+            description: Warehouse ObjectId
+          totalStockValue:
+            type: number
+            format: double
+          totalItems:
+            type: integer
+    LowStockPage:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalCount:
+          type: integer
+        totalPages:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              _id:
+                type: string
+              name:
+                type: string
+              quantity:
+                type: integer
+              reorderLevel:
+                type: integer
+              warehouseId:
+                type: string
+    POStats:
+      type: array
+      items:
+        type: object
+        properties:
+          _id:
+            type: string
+            description: PO status
+          totalOrders:
+            type: integer
+          totalValue:
+            type: number
+            format: double
+    TransferStats:
+      type: array
+      items:
+        type: object
+        properties:
+          _id:
+            type: string
+            description: Transfer status
+          count:
+            type: integer
+    ShipmentStats:
+      type: array
+      items:
+        type: object
+        properties:
+          _id:
+            type: string
+            description: Shipment status
+          count:
+            type: integer
+    SupplierStats:
+      type: array
+      items:
+        type: object
+        properties:
+          _id:
+            type: string
+            description: Supplier ObjectId
+          orderCount:
+            type: integer
+          avgDeliveryDays:
+            type: number
+            format: double
